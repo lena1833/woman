@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<!-- saved from url=(0089)file:///C:/Users/%D0%90%D0%B4%D0%BC%D0%B8%D0%BD/Downloads/Woman/editable_woman_areas.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <title>Editable Areas – Woman</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0;
+      font-family: system-ui, sans-serif;
+      background: #eef3ff;
+      display: flex; justify-content: center; align-items: center;
+      min-height: 100vh;
+    }
+    .app {
+      background: #fff;
+      padding: 16px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      max-width: 420px; width: 100%;
+    }
+    .title { font-size: 1.2rem; font-weight: 600; text-align:center; margin-bottom:4px; }
+    .subtitle { font-size:0.9rem; color:#6b7280; text-align:center; margin-bottom:12px; }
+
+    .image-wrapper { position: relative; border-radius: 12px; overflow: hidden; }
+    .image-wrapper img { width: 100%; height: auto; display: block; }
+
+    .hotspot {
+      position: absolute;
+      border-radius: 10px;
+      border: 2px dashed rgba(236,72,153,0.9);
+      background: rgba(236,72,153,0.10);
+      cursor: move;
+    }
+    .resize-handle {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      background: #ec4899;
+      bottom: 2px;
+      right: 2px;
+      cursor: se-resize;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="title">Editable Areas – Woman</div>
+    <div class="subtitle">Перетаскивай и растягивай области на картинке woman.png</div>
+
+    <div class="image-wrapper" id="imageWrapper">
+      <!-- woman.png должна лежать рядом с этим HTML -->
+      <img src="./editable_woman_areas_saved_files/woman.png" alt="Woman">
+
+      <!-- Bag -->
+      <button class="hotspot" data-id="bag" style="top: 58.084%; left: 33.4528%; width: 40.0411%; height: 19.7671%;"><div class="resize-handle"></div></button>
+
+      <!-- Watch -->
+      <button class="hotspot" data-id="watch" style="top: 41.6651%; left: 54.9452%; width: 10.1925%; height: 10.3783%;"><div class="resize-handle"></div></button>
+
+      <!-- Hat -->
+      <button class="hotspot" data-id="hat" style="top: 2.20223%; left: 36.5818%; width: 30.2473%; height: 6.89203%;"><div class="resize-handle"></div></button>
+
+      <!-- Shoes -->
+      <button class="hotspot" data-id="shoes" style="top: 87.9994%; left: 37.4195%; width: 29.7399%; height: 10.6729%;"><div class="resize-handle"></div></button>
+
+      <!-- Dress -->
+      <button class="hotspot" data-id="dress" style="top: 36.476%; left: 20.1474%; width: 18.7178%; height: 18.2875%;"><div class="resize-handle"></div></button>
+
+      <!-- Glasses -->
+      <button class="hotspot" data-id="glasses" style="top: 9.63964%; left: 42.707%; width: 19.35%; height: 4.25488%;"><div class="resize-handle"></div></button>
+    </div>
+  </div>
+
+  <script>
+    const wrapper = document.getElementById("imageWrapper");
+    const hotspots = Array.from(document.querySelectorAll(".hotspot"));
+
+    // добавить ручку изменения размера
+    hotspots.forEach(h => {
+      const handle = document.createElement("div");
+      handle.className = "resize-handle";
+      h.appendChild(handle);
+      h._handle = handle;
+    });
+
+    let current = null;
+    let mode = ""; // move | resize
+    let startX = 0, startY = 0;
+    let startLeft = 0, startTop = 0, startW = 0, startH = 0;
+
+    hotspots.forEach(h => {
+      h.addEventListener("mousedown", (e) => {
+        const wrapRect = wrapper.getBoundingClientRect();
+        const rect = h.getBoundingClientRect();
+
+        mode = (e.target === h._handle) ? "resize" : "move";
+        current = h;
+
+        startX = e.clientX;
+        startY = e.clientY;
+        startLeft = rect.left - wrapRect.left;
+        startTop = rect.top - wrapRect.top;
+        startW = rect.width;
+        startH = rect.height;
+
+        e.preventDefault();
+      });
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (!current) return;
+      const wrapRect = wrapper.getBoundingClientRect();
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+
+      if (mode === "move") {
+        let newLeft = startLeft + dx;
+        let newTop = startTop + dy;
+
+        newLeft = Math.max(0, Math.min(newLeft, wrapRect.width - startW));
+        newTop = Math.max(0, Math.min(newTop, wrapRect.height - startH));
+
+        current.style.left = (newLeft / wrapRect.width * 100) + "%";
+        current.style.top  = (newTop  / wrapRect.height * 100) + "%";
+      } else if (mode === "resize") {
+        let newW = startW + dx;
+        let newH = startH + dy;
+
+        const minSize = 15;
+        newW = Math.max(minSize, Math.min(newW, wrapRect.width - startLeft));
+        newH = Math.max(minSize, Math.min(newH, wrapRect.height - startTop));
+
+        current.style.width  = (newW / wrapRect.width * 100) + "%";
+        current.style.height = (newH / wrapRect.height * 100) + "%";
+      }
+    });
+
+    window.addEventListener("mouseup", () => {
+      current = null;
+      mode = "";
+    });
+  </script>
+
+
+</body></html>
